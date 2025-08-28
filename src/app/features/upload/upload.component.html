@@ -26,11 +26,11 @@
        [style]="collapsed ? 'display: none' : ''" class="files-container">
     <ng-container *ngFor="let item of GetSBOMsOfType('VALID'); let i = index">
       <div class="altColors">
-        <div *ngIf="getAlias(item)?.includes(GetFilter()) && ValidSBOMFormat(item)">
+        <div *ngIf="(getAlias(item)?.includes(GetFilter()) || item?.toString()?.includes(GetFilter())) && ValidSBOMFormat(item)">
           <div class="sbom-row flex">
-            <div (dblclick)="ViewSBOM(item)" class="sbom">
-              <input [value]="item" class="sbom-checkbox" type="checkbox"/>
-              <app-menu [data]="item" style="width: 90%" text="{{ getAlias(item) }}"></app-menu>
+            <div class="sbom" (dblclick)="ViewSBOM(item)">
+              <input type="checkbox" [value]="item" class="sbom-checkbox" />
+              <app-menu text="{{ getAlias(item) }}" [data]="item" style="width: 90%" title="{{ getAlias(item) }}"></app-menu>
             </div>
             <div class="sbom-view">
               {{ GetSBOMInfo(item).format }}

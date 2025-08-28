@@ -1,14 +1,13 @@
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
-import {SVIPService} from 'src/app/shared/services/SVIP.service';
-import {Subject} from 'rxjs';
-import {SbomService} from 'src/app/shared/services/sbom.service';
-import {ToastService} from 'src/app/shared/services/toast.service';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { SVIPService } from 'src/app/shared/services/SVIP.service';
+import { Subject } from 'rxjs';
+import { SbomService } from 'src/app/shared/services/sbom.service';
+import { ToastService } from 'src/app/shared/services/toast.service';
 
 @Component({
   selector: 'app-generate-modal',
   templateUrl: './generate-modal.component.html',
-  styleUrls: ['./generate-modal.component.css'],
-  standalone: false
+  styleUrls: ['./generate-modal.component.css']
 })
 export class GenerateModalComponent implements OnInit {
   public options: {
@@ -23,56 +22,59 @@ export class GenerateModalComponent implements OnInit {
     type: '',
   };
 
-  public choices: { [key: string]: string[] } = {
+  public choices: {[key: string]: string[]} = {
     'CDX14': ['JSON', 'XML'],
     'SPDX23': ['TAGVALUE', 'JSON'],
   }
 
   public types: string[] = ['OSI', 'PARSERS'];
 
-  public osiTools: { [name: string]: boolean } = {};
+  public osiTools: {[name: string]: boolean} = {};
 
   @Input() opened: boolean = false;
   @Output() close = new EventEmitter<Boolean>();
-  public status: GenerationStatus = GenerationStatus.NULL;
-  public zippedFileData: any;
   private openedSubject = new Subject<boolean>();
 
-  constructor(private service: SVIPService, private sbomService: SbomService, private toast: ToastService) {
-  }
+  public status: GenerationStatus = GenerationStatus.NULL;
+  public zippedFileData: any;
+  // Pre-zipped upload temporarily disabled; keep flag for future use
+  // public useExistingZip: boolean = false;
+  // public selectingSource: boolean = true; // when re-enabled, use to gate source step
+
+  constructor(private service: SVIPService, private sbomService: SbomService, private toast: ToastService) {}
 
   ngOnInit(): void {
     this.openedSubject.subscribe((value) => {
-      if (!value)
+      if(!value)
         return;
 
-      this.zippedFileData = undefined;
-      this.status = GenerationStatus.GENERATING;
+        this.zippedFileData = undefined;
+        // Reverted to original flow; previous pre-zip source selection kept below as comments
+        this.status = GenerationStatus.GENERATING;
 
-      this.service.getProjectDirectory().then((result) => {
-        this.status = GenerationStatus.ZIPPING;
+        this.service.getProjectDirectory().then((result) => {
+          this.status = GenerationStatus.ZIPPING;
 
-        this.service.zipFileDirectory(result).then((data) => {
+          this.service.zipFileDirectory(result).then((data) => {
 
-          //TODO: Prompt user beforehand on OSI or Parsers so don't need to upload project if don't have to OR the backend should be reworked for parsers
-          this.service.uploadProject(data, 'osi').then((tools: any) => {
+            this.service.uploadProject(data, 'osi').then((tools: any) => {
 
-            tools.forEach((tool: any) => {
-              this.osiTools[tool] = true;
+              tools.forEach((tool: any) => {
+                this.osiTools[tool] = true;
+              })
+
+              this.zippedFileData = data;
+              this.status = GenerationStatus.PROJECT_INFO;
+
+            }).catch((error) => {
+              this.Close();
             })
-
-            this.zippedFileData = data;
-            this.status = GenerationStatus.PROJECT_INFO;
-
           }).catch((error) => {
             this.Close();
           })
         }).catch((error) => {
           this.Close();
         })
-      }).catch((error) => {
-        this.Close();
-      })
     });
   }
 
@@ -99,12 +101,12 @@ export class GenerateModalComponent implements OnInit {
       this.options.format,
       this.options.type,
       tools).then((data: any) => {
-      this.sbomService.addSBOMbyID(data);
-      this.Close();
-    }).catch(() => {
-      this.toast.showErrorToast("SBOM Generation", "Failed");
-      this.Close();
-    })
+        this.sbomService.addSBOMbyID(data);
+        this.Close();
+      }).catch(() => {
+        this.toast.showErrorToast("SBOM Generation", "Failed");
+        this.Close();
+      })
 
 
   }
@@ -112,6 +114,38 @@ export class GenerateModalComponent implements OnInit {
   OSIToolChange(event: any) {
     this.osiTools[event.name] = event.value;
   }
+
+  // --- Begin: Pre-zipped flow (commented out) ---
+  // SelectFolderAndZip() {
+  //   this.status = GenerationStatus.ZIPPING;
+  //   this.service.getProjectDirectory().then((result) => {
+  //     this.service.zipFileDirectory(result).then((data) => {
+  //       this.service.uploadProject(data, 'osi').then((tools: any) => {
+  //         tools.forEach((tool: any) => {
+  //           this.osiTools[tool] = true;
+  //         })
+  //         this.zippedFileData = data;
+  //         this.status = GenerationStatus.PROJECT_INFO;
+  //       }).catch(() => { this.Close(); })
+  //     }).catch(() => { this.Close(); })
+  //   }).catch(() => { this.Close(); })
+  // }
+  //
+  // OnZipFileSelected(event: any) {
+  //   const files: FileList = event.target.files;
+  //   if (!files || files.length === 0)
+  //     return;
+  //   const zip = files[0];
+  //   this.status = GenerationStatus.GENERATING;
+  //   this.service.uploadProject(zip, 'osi').then((tools: any) => {
+  //     tools.forEach((tool: any) => {
+  //       this.osiTools[tool] = true;
+  //     })
+  //     this.zippedFileData = zip;
+  //     this.status = GenerationStatus.PROJECT_INFO;
+  //   }).catch(() => { this.Close(); })
+  // }
+  // --- End: Pre-zipped flow (commented out) ---
 
 
   Close() {
@@ -127,4 +161,5 @@ enum GenerationStatus {
   ZIPPING,
   PROJECT_INFO,
   GENERATING,
+  // SELECTING_SOURCE, // disabled
 }
