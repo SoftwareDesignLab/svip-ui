@@ -1,4 +1,5 @@
-import {Component} from '@angular/core';
+import { Component } from '@angular/core';
+import { ThemeService } from '../../services/theme.service';
 
 @Component({
   selector: 'app-navbar',
@@ -7,5 +8,9 @@ import {Component} from '@angular/core';
   standalone: false
 })
 export class NavbarComponent {
+  constructor(public themeService: ThemeService) {}
 
+  toggleTheme(): void {
+    this.themeService.toggleTheme();
+  }
 }

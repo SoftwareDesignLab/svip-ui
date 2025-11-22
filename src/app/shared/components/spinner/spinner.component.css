@@ -6,10 +6,10 @@
 .lds-ring div {
   box-sizing: border-box;
   position: absolute;
-  border: 8px solid var(--accent);
+  border: 8px solid var(--brand-primary);
   border-radius: 50%;
   animation: lds-ring 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-  border-color: var(--accent) transparent transparent transparent;
+  border-color: var(--brand-primary) transparent transparent transparent;
 }
 
 .lds-ring div:nth-child(1) {

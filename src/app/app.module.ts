@@ -30,6 +30,8 @@ import {GenerateModalComponent} from './shared/components/toolbar/modals/generat
 import {DiffFiltersComponent} from './features/comparison/diff-filters/diff-filters.component';
 import {SpinnerComponent} from './shared/components/spinner/spinner.component';
 import {RepairModalComponent} from './shared/components/toolbar/modals/repair-modal/repair-modal.component';
+import {VulnerabilitiesComponent} from './features/vulnerabilities/vulnerabilities.component';
+import {VulnerabilityDetailsComponent} from './features/vulnerability-details/vulnerability-details.component';
 
 @NgModule({
   declarations: [
@@ -60,9 +62,9 @@ import {RepairModalComponent} from './shared/components/toolbar/modals/repair-mo
     DiffFiltersComponent,
     RepairModalComponent
   ],
-  bootstrap: [AppComponent],
-  imports: [BrowserModule, NgbModule, NgbTooltipModule, FormsModule],
-  providers: [provideHttpClient(withInterceptorsFromDi())]
+  imports: [BrowserModule, NgbModule, NgbTooltipModule, FormsModule, VulnerabilitiesComponent, VulnerabilityDetailsComponent],
+  providers: [provideHttpClient(withInterceptorsFromDi())],
+  bootstrap: [AppComponent]
 })
 export class AppModule {
 }
